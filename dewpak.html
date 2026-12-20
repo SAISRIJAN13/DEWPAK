@@ -1,0 +1,865 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DewPak</title>
+<meta name="description" content="DewPak — Team CatalyX's food-waste-based atmospheric water harvesting concept, supporting India's seedlings with moisture from the air.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400&family=Instrument+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   Design tokens — palette "Dew & topsoil"
+   A water theme (mist-to-ink teals) carrying a single warm
+   topsoil accent: the moisture of the air meeting Indian soil.
+   Layout: one centered 1120px column, generous vertical rhythm,
+   sticky chrome. Fluid type scale on Fraunces / Instrument Sans /
+   IBM Plex Mono. ============================================ */
+:root{
+  --bg:#F2F8F7;
+  --surface:#FAFCFC;
+  --elevated:#FFFFFF;
+  --ink:#0B2A2E;
+  --muted:#4F676B;
+  --faint:#7A9093;
+  --line:#D5E3E2;
+  --accent:#0F7C7B;
+  --accent-deep:#0A5756;
+  --warm:#C46A13;
+  --warm-deep:#9C520E;
+  --shadow:0 1px 2px rgba(11,42,46,.05), 0 18px 40px -22px rgba(11,42,46,.28);
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#07171A;
+    --surface:#0A2024;
+    --elevated:#0F2A2F;
+    --ink:#E5F0F0;
+    --muted:#9BB3B6;
+    --faint:#6E8A8E;
+    --line:#1C3A3E;
+    --accent:#2FC4C0;
+    --accent-deep:#3ED8D4;
+    --warm:#F0A04B;
+    --warm-deep:#F5B877;
+    --shadow:0 1px 2px rgba(0,0,0,.35), 0 18px 40px -22px rgba(0,0,0,.7);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#07171A;
+  --surface:#0A2024;
+  --elevated:#0F2A2F;
+  --ink:#E5F0F0;
+  --muted:#9BB3B6;
+  --faint:#6E8A8E;
+  --line:#1C3A3E;
+  --accent:#2FC4C0;
+  --accent-deep:#3ED8D4;
+  --warm:#F0A04B;
+  --warm-deep:#F5B877;
+  --shadow:0 1px 2px rgba(0,0,0,.35), 0 18px 40px -22px rgba(0,0,0,.7);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:92px}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:'Instrument Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  font-size:16.5px;
+  line-height:1.62;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+::selection{background:color-mix(in srgb,var(--accent) 24%, transparent)}
+a{color:var(--accent-deep);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{text-decoration-color:currentColor}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:2px}
+img{max-width:100%}
+.wrap{max-width:1120px;margin-inline:auto;padding-inline:24px}
+@media (max-width:520px){.wrap{padding-inline:20px}}
+
+h1,h2,h3,h4{font-family:'Fraunces',Georgia,'Times New Roman',serif;font-optical-sizing:auto;line-height:1.08;text-wrap:balance;margin:0}
+.mono{font-family:'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace}
+.eyebrow{
+  font-family:'IBM Plex Mono',ui-monospace,monospace;
+  font-size:.74rem;font-weight:500;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--accent-deep);display:inline-flex;align-items:center;gap:.6rem;
+}
+.dark .eyebrow, :root:not([data-theme="light"]) .eyebrow{color:var(--accent)}
+.eyebrow::before{content:"";width:26px;height:1px;background:var(--warm);display:inline-block}
+section{padding-block:clamp(4rem,9vw,7rem)}
+section + section{border-top:1px solid var(--line)}
+
+/* ---------- header / nav ---------- */
+header{
+  position:sticky;top:0;z-index:50;
+  background:color-mix(in srgb,var(--bg) 82%, transparent);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line);
+  padding-block:12px;
+  top:env(safe-area-inset-top,0px);
+}
+.nav{display:flex;align-items:center;gap:18px}
+.brand{display:flex;align-items:baseline;gap:10px;text-decoration:none;color:var(--ink);flex:none}
+.brand b{font-family:'Fraunces',Georgia,serif;font-weight:700;font-size:1.3rem;letter-spacing:.01em}
+.brand b span{color:var(--accent)}
+.brand small{font-family:'IBM Plex Mono',monospace;font-size:.62rem;letter-spacing:.22em;text-transform:uppercase;color:var(--faint)}
+.navlinks{
+  display:flex;align-items:center;gap:2px;margin-left:auto;
+  overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;
+}
+.navlinks::-webkit-scrollbar{display:none}
+.navlinks a{
+  flex:none;color:var(--muted);text-decoration:none;font-size:.88rem;font-weight:500;
+  padding:7px 11px;border-radius:999px;white-space:nowrap;
+}
+.navlinks a:hover{color:var(--ink)}
+.navlinks a.active{background:color-mix(in srgb,var(--accent) 13%, transparent);color:var(--accent-deep)}
+.navlinks a.active, .dark .navlinks a.active{color:var(--accent-deep);color:var(--ink)}
+:root:not([data-theme="light"]) .navlinks a.active{color:var(--ink)}
+.navlinks a.active{color:var(--ink)}
+.theme-btn{
+  flex:none;width:38px;height:38px;border-radius:999px;border:1px solid var(--line);
+  background:var(--surface);color:var(--ink);cursor:pointer;display:grid;place-items:center;
+  font-size:15px;line-height:1;transition:transform .15s ease;
+}
+.theme-btn:hover{transform:translateY(-1px)}
+.theme-btn .sun{display:none}
+.theme-btn .moon{display:inline}
+:root:not([data-theme="light"]) .theme-btn .sun{display:inline}
+:root:not([data-theme="light"]) .theme-btn .moon{display:none}
+
+/* ---------- hero ---------- */
+.hero{position:relative;padding-top:clamp(3.4rem,8vw,6rem);overflow:hidden}
+.hero-inner{position:relative;z-index:2;max-width:860px}
+.hero h1{
+  font-size:clamp(2.45rem,6.2vw,4.35rem);
+  font-weight:600;margin-block:.9rem 1.2rem;letter-spacing:-.015em;
+}
+.hero h1 .dew{position:relative;color:var(--accent);white-space:nowrap}
+.hero h1 .dew svg{position:absolute;left:0;right:0;bottom:-.12em;width:100%;height:.16em}
+.hero h1 .dew svg path{stroke:var(--warm)}
+.lede{max-width:60ch;color:var(--muted);font-size:clamp(1.02rem,1.6vw,1.16rem)}
+.ctas{display:flex;flex-wrap:wrap;gap:12px;margin-block:2rem}
+.btn{
+  display:inline-flex;align-items:center;gap:.55rem;text-decoration:none;
+  font-weight:600;font-size:.95rem;border-radius:999px;padding:.8rem 1.35rem;
+  border:1px solid transparent;cursor:pointer;transition:transform .15s ease, box-shadow .15s ease;
+}
+.btn:active{transform:translateY(1px)}
+.btn-primary{background:var(--accent);color:#F2FBFB;box-shadow:0 10px 24px -12px color-mix(in srgb,var(--accent) 70%, transparent)}
+.btn-primary:hover{transform:translateY(-2px)}
+.btn-primary, :root:not([data-theme="light"]) .btn-primary{color:#042426}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .btn-primary{color:#053032} }
+:root[data-theme="dark"] .btn-primary{color:#053032}
+.btn-ghost{border-color:var(--line);background:var(--surface);color:var(--ink)}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent-deep)}
+.statstrip{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);
+  border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-top:2.6rem;
+}
+.statchip{background:var(--surface);padding:1.1rem 1.2rem;min-width:0}
+.statchip .v{font-family:'Fraunces',Georgia,serif;font-weight:700;font-size:clamp(1.5rem,2.6vw,2rem);font-variant-numeric:tabular-nums;display:block;line-height:1.1}
+.statchip .v i{font-style:normal;color:var(--warm)}
+.statchip .k{font-size:.8rem;color:var(--muted);margin-top:.25rem;line-height:1.4;display:block}
+@media (max-width:680px){.statstrip{grid-template-columns:1fr}.statchip{border-bottom:1px solid var(--line)}.statchip:last-child{border-bottom:0}}
+
+/* ambient mist / dew */
+.mist{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+.mist .glow{
+  position:absolute;width:55vw;height:55vw;min-width:420px;min-height:420px;border-radius:50%;
+  background:radial-gradient(circle, color-mix(in srgb,var(--accent) 14%, transparent) 0%, transparent 62%);
+  top:-36vw;right:-10vw;
+}
+.drop{position:absolute;border-radius:50%;background:color-mix(in srgb,var(--accent) 22%, transparent);filter:blur(1px);animation:drift linear infinite}
+@keyframes drift{
+  0%{transform:translateY(105px) scale(.6);opacity:0}
+  18%{opacity:.9}
+  82%{opacity:.5}
+  100%{transform:translateY(-46vh) scale(1);opacity:0}
+}
+.hero-deco-note{
+  position:absolute;z-index:2;right:24px;bottom:3rem;max-width:230px;text-align:right;
+  font-family:'IBM Plex Mono',monospace;font-size:.68rem;line-height:1.7;letter-spacing:.06em;
+  color:var(--faint);border-left:1px solid var(--line);padding-left:14px;
+}
+@media (max-width:920px){.hero-deco-note{display:none}}
+
+/* ---------- generic section heads ---------- */
+.sec-head{max-width:760px;margin-bottom:clamp(2rem,5vw,3.4rem)}
+.sec-head h2{font-size:clamp(1.85rem,3.6vw,2.7rem);font-weight:600;margin-block:.8rem .9rem;letter-spacing:-.01em}
+.sec-head p{color:var(--muted);max-width:64ch;margin:0}
+.sec-head .eyebrow::before{content:none}
+.note{
+  display:inline-flex;gap:.5rem;align-items:flex-start;
+  font-size:.82rem;line-height:1.5;color:var(--muted);
+  background:color-mix(in srgb,var(--warm) 9%, var(--surface));
+  border:1px solid color-mix(in srgb,var(--warm) 30%, var(--line));
+  border-radius:12px;padding:.7rem .9rem;margin-top:1.1rem;
+}
+.note b{color:var(--warm);letter-spacing:.06em;font-size:.74rem;text-transform:uppercase;white-space:nowrap;padding-top:.05rem}
+
+/* ---------- problem ---------- */
+.prob-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:clamp(1.6rem,4vw,3.4rem);align-items:start}
+.prob-copy .bignum{padding-inline:0}
+.bignum{display:flex;flex-direction:column;gap:.1rem;padding:1.3rem 0;border-bottom:1px solid var(--line)}
+.bignum:last-child{border-bottom:0}
+.bignum .n{font-family:'Fraunces',Georgia,serif;font-weight:700;font-size:clamp(2.3rem,5vw,3.4rem);line-height:1;font-variant-numeric:tabular-nums}
+.bignum .n i{font-style:normal;color:var(--warm)}
+.bignum .l{font-size:.96rem;color:var(--muted);max-width:44ch;margin-top:.5rem}
+.bignum .s{font-family:'IBM Plex Mono',monospace;font-size:.66rem;color:var(--faint);letter-spacing:.08em;margin-top:.4rem}
+.prob-side{position:sticky;top:120px}
+.prob-side .valve{
+  background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:1.4rem;box-shadow:var(--shadow);
+}
+.prob-side h3{font-size:1.3rem;font-weight:600;margin-bottom:1rem}
+.valve-row{display:flex;justify-content:space-between;gap:12px;padding:.8rem 0;border-bottom:1px dashed var(--line);font-size:.9rem}
+.valve-row:last-child{border-bottom:0}
+.valve-row dt{color:var(--muted)}
+.valve-row dd{margin:0;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.valve-row dd small{display:block;color:var(--faint);font-weight:400;font-size:.74rem}
+@media (max-width:860px){.prob-grid{grid-template-columns:1fr}.prob-side{position:static}}
+
+/* ---------- how it works ---------- */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;counter-reset:step}
+.step{
+  position:relative;background:var(--surface);border:1px solid var(--line);border-radius:18px;
+  padding:1.5rem 1.4rem 1.4rem;cursor:pointer;transition:transform .16s ease, border-color .16s ease, box-shadow .16s ease;
+}
+.step:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--accent) 45%, var(--line))}
+.step[aria-pressed="true"]{border-color:var(--accent);box-shadow:var(--shadow)}
+.step .idx{
+  font-family:'IBM Plex Mono',monospace;font-size:.7rem;letter-spacing:.14em;color:var(--warm);
+  display:flex;align-items:center;gap:8px;text-transform:uppercase;margin-bottom:1rem;
+}
+.step .idx::after{content:"";height:1px;flex:1;background:var(--line)}
+.step .ic{width:44px;height:44px;margin-bottom:.9rem;color:var(--accent)}
+.step h3{font-size:1.25rem;font-weight:600;margin-bottom:.5rem}
+.step p{font-size:.92rem;color:var(--muted);margin:0;line-height:1.55}
+.step .shy{display:none;font-size:.85rem;color:var(--accent-deep);margin-top:.8rem;font-weight:600}
+.step[aria-pressed="true"] .shy{display:block}
+.step-detail{
+  display:none;margin-top:1.6rem;background:var(--surface);border:1px solid var(--line);
+  border-radius:18px;padding:1.5rem;align-items:start;gap:1.4rem;
+}
+.step-detail.open{display:flex}
+.step-detail .d-ic{flex:none;width:52px;height:52px;color:var(--accent)}
+.step-detail h4{font-size:1.15rem;margin-bottom:.4rem}
+.step-detail p{color:var(--muted);margin:0;font-size:.94rem;max-width:62ch}
+.step-detail .d-arrow{font-family:'IBM Plex Mono',monospace;font-size:.64rem;letter-spacing:.12em;color:var(--faint);margin-top:.7rem;display:flex;align-items:center;gap:8px}
+.step-detail .d-arrow::before{content:"";width:34px;height:1px;background:var(--warm);display:inline-block}
+@media (max-width:820px){.steps{grid-template-columns:1fr}.step-detail.open{flex-direction:column}}
+@media (max-width:820px){.step[aria-pressed="true"] .shy{display:none}}
+
+/* ---------- roadmap ---------- */
+.road{position:relative;counter-reset:phase}
+.road::before{content:"";position:absolute;left:7px;top:8px;bottom:8px;width:2px;background:linear-gradient(var(--accent),var(--warm))}
+.phase{
+  position:relative;padding:0 0 2.2rem 3rem;counter-increment:phase;
+}
+.phase:last-child{padding-bottom:.4rem}
+.phase::before{
+  content:counter(phase,decimal-leading-zero);position:absolute;left:0;top:0;
+  width:16px;height:16px;border-radius:50%;background:var(--bg);border:2px solid var(--accent);
+  width:26px;height:26px;background:var(--surface);display:grid;place-items:center;
+  font-family:'IBM Plex Mono',monospace;font-size:.6rem;color:var(--accent);
+}
+.phase h3{font-size:1.3rem;font-weight:600;margin-bottom:.45rem}
+.phase .tag{
+  font-family:'IBM Plex Mono',monospace;font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--warm);display:block;margin-bottom:.5rem;
+}
+.phase p{color:var(--muted);max-width:64ch;margin:0;font-size:.96rem}
+.road-foot{
+  margin-top:1rem;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:1.3rem 1.4rem;box-shadow:var(--shadow);
+  display:flex;flex-wrap:wrap;gap:.6rem 1.8rem;align-items:center;
+}
+.road-foot .lbl{font-family:'IBM Plex Mono',monospace;font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);flex-basis:100%}
+.places,.gates{display:flex;flex-wrap:wrap;gap:.5rem}
+.chip{
+  font-size:.8rem;font-weight:600;border-radius:999px;padding:.28rem .75rem;
+  background:color-mix(in srgb,var(--accent) 10%, transparent);color:var(--accent-deep);border:1px solid color-mix(in srgb,var(--accent) 30%, var(--line));
+  display:inline-flex;align-items:center;gap:.4rem;
+}
+.chip.warm{background:color-mix(in srgb,var(--warm) 10%, transparent);color:var(--warm);border-color:color-mix(in srgb,var(--warm) 35%, var(--line))}
+.chip::before{content:"·";font-weight:600;opacity:.7}
+@media (max-width:560px){.phase{padding-left:2.4rem}}
+
+/* ---------- team ---------- */
+.team-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.member{
+  background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:1.5rem 1.3rem;
+  display:flex;flex-direction:column;gap:.9rem;transition:transform .16s ease, box-shadow .16s ease;min-width:0;
+}
+.member:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.avatar{
+  width:54px;height:54px;border-radius:16px;display:grid;place-items:center;
+  font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:1.25rem;color:#F2FBFB;flex:none;
+}
+.avatar.a1{background:linear-gradient(135deg,#0F7C7B,#18A3A1)}
+.avatar.a2{background:linear-gradient(135deg,#C46A13,#E08A33)}
+.avatar.a3{background:linear-gradient(135deg,#0A5756,#0F7C7B)}
+.avatar.a4{background:linear-gradient(135deg,#3E7E8B,#0A5756)}
+.member .role{font-family:'IBM Plex Mono',monospace;font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-deep)}
+.member h3{font-size:1.2rem;font-weight:600}
+.member .focus{color:var(--muted);font-size:.83rem;line-height:1.5;margin:0}
+.member .focus b{display:block;color:var(--faint);font-weight:500;font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;margin-bottom:.18rem}
+@media (max-width:960px){.team-grid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:520px){.team-grid{grid-template-columns:1fr}}
+
+/* ---------- economics ---------- */
+.econ-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(1.6rem,4vw,3.4rem);align-items:start}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:1.6rem;box-shadow:var(--shadow)}
+.panel h3{font-size:1.25rem;font-weight:600;margin-bottom:1.1rem}
+.calcrows{display:flex;flex-direction:column;gap:1.15rem}
+.calcrow .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:.45rem;font-size:.9rem}
+.calcrow .top output{font-family:'IBM Plex Mono',monospace;font-weight:600;font-variant-numeric:tabular-nums}
+input[type=range]{
+  width:100%;-webkit-appearance:none;appearance:none;height:6px;border-radius:999px;
+  background:linear-gradient(to right, var(--accent) var(--fill,50%), var(--line) var(--fill,50%));
+  outline-offset:4px;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--elevated);
+  border:3px solid var(--accent);cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.18);
+}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--elevated);border:3px solid var(--accent);cursor:pointer}
+.result-nums{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:1.6rem}
+.rnum{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:.9rem 1rem;text-align:center}
+.rnum .v{font-family:'Fraunces',Georgia,serif;font-weight:700;font-size:clamp(1.3rem,2.4vw,1.7rem);font-variant-numeric:tabular-nums}
+.rnum .v.warm{color:var(--warm)}
+.rnum .v.water{color:var(--accent-deep)}
+.rnum .l{font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin-top:.15rem;display:block}
+.econ-bar{margin-top:1.6rem}
+.econ-bar .bar{display:flex;height:26px;border-radius:999px;overflow:hidden;border:1px solid var(--line)}
+.econ-bar .seg{display:grid;place-items:center;font-family:'IBM Plex Mono',monospace;font-size:.62rem;font-weight:600;letter-spacing:.04em;transition:width .18s ease}
+.econ-bar .seg.cost{background:color-mix(in srgb,var(--faint) 16%, var(--surface));color:var(--muted)}
+.econ-bar .seg.profit{background:linear-gradient(90deg,var(--accent),var(--accent-deep));color:#053032}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .econ-bar .seg.profit{color:#053032} }
+:root[data-theme="dark"] .econ-bar .seg.profit{color:#053032}
+.econ-bar .keys{display:flex;justify-content:space-between;margin-top:.55rem;font-size:.8rem;color:var(--muted)}
+.align-head{margin:2rem 0 .8rem;display:flex;align-items:center;gap:.8rem}
+.align-head .lbl{font-family:'IBM Plex Mono',monospace;font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
+.align-head::after{content:"";height:1px;flex:1;background:var(--line)}
+.align-chips{display:flex;flex-wrap:wrap;gap:.55rem}
+.align-chips .chip::before{content:""}
+@media (max-width:900px){.econ-grid{grid-template-columns:1fr}.result-nums{grid-template-columns:repeat(3,1fr)}}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--line);background:var(--surface);padding-block:clamp(2.6rem,6vw,4rem)}
+.foot-tagline{font-family:'Fraunces',Georgia,serif;font-style:italic;font-size:clamp(1.3rem,2.6vw,1.8rem);font-weight:500;max-width:26ch}
+.foot-grid{display:flex;flex-wrap:wrap;gap:2rem;justify-content:space-between;align-items:flex-end;margin-top:2rem}
+.foot-col .mono{font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);display:block;margin-bottom:.4rem}
+.foot-col p{color:var(--muted);font-size:.86rem;margin:.15rem 0}
+.disclaimer{
+  margin-top:2.2rem;padding-top:1.4rem;border-top:1px dashed var(--line);
+  font-size:.78rem;color:var(--faint);max-width:72ch;line-height:1.6;
+}
+
+/* reveal (progressive enhancement: visible without JS) */
+.reveal{transition:opacity .6s ease, transform .6s cubic-bezier(.2,.7,.3,1)}
+.reveal.pre{opacity:0;transform:translateY(16px)}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.001s !important;transition-duration:.001s !important;scroll-behavior:auto !important}
+  .reveal.pre{opacity:1;transform:none}
+  .drop{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= HEADER ================= -->
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#top" aria-label="DewPak home">
+      <b>Dew<span>Pak</span></b>
+      <small>Team CatalyX</small>
+    </a>
+    <nav class="navlinks" aria-label="Sections">
+      <a href="#concept" data-spy>Concept</a>
+      <a href="#problem" data-spy>Challenge</a>
+      <a href="#how" data-spy>How it works</a>
+      <a href="#roadmap" data-spy>Roadmap</a>
+      <a href="#team" data-spy>Team</a>
+      <a href="#economics" data-spy>Economics</a>
+    </nav>
+    <button class="theme-btn" id="themeBtn" aria-label="Toggle dark mode" title="Toggle dark mode">
+      <span class="sun" aria-hidden="true">☀</span>
+      <span class="moon" aria-hidden="true">☾</span>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ================= HERO ================= -->
+  <section class="hero wrap" id="concept">
+    <div class="mist" aria-hidden="true">
+      <div class="glow"></div>
+      <div class="drop" style="left:8%;bottom:-30px;width:9px;height:9px;animation-duration:11s;animation-delay:0s"></div>
+      <div class="drop" style="left:16%;bottom:-20px;width:6px;height:6px;animation-duration:14s;animation-delay:3s"></div>
+      <div class="drop" style="left:24%;bottom:-40px;width:12px;height:12px;animation-duration:18s;animation-delay:1.2s"></div>
+      <div class="drop" style="left:37%;bottom:-25px;width:5px;height:5px;animation-duration:12s;animation-delay:5s"></div>
+      <div class="drop" style="left:52%;bottom:-35px;width:8px;height:8px;animation-duration:16s;animation-delay:2.4s"></div>
+      <div class="drop" style="left:63%;bottom:-20px;width:7px;height:7px;animation-duration:13s;animation-delay:6s"></div>
+      <div class="drop" style="left:74%;bottom:-45px;width:14px;height:14px;animation-duration:20s;animation-delay:0.8s"></div>
+      <div class="drop" style="left:85%;bottom:-30px;width:6px;height:6px;animation-duration:15s;animation-delay:4.2s"></div>
+      <div class="drop" style="left:93%;bottom:-40px;width:10px;height:10px;animation-duration:17s;animation-delay:2s"></div>
+    </div>
+
+    <div class="hero-inner">
+      <span class="eyebrow mono">Research-stage climate-tech concept · BCC 2026</span>
+      <h1>Supporting India's seedlings with
+        <span class="dew">moisture from the air
+          <svg viewBox="0 0 320 12" preserveAspectRatio="none" aria-hidden="true"><path d="M2 9 C 60 2, 120 11, 180 6 C 230 2, 285 8, 318 4" fill="none" stroke-width="2.5" stroke-linecap="round"/></svg>
+        </span>
+      </h1>
+      <p class="lede">DewPak proposes a food-waste-based material matrix that pulls humidity from the air and delivers it where young roots need it most — a low-cost, compostable sachet for supplemental seedling care on India's rain-fed farms.</p>
+      <div class="ctas">
+        <a class="btn btn-primary" href="#how">See how it works →</a>
+        <a class="btn btn-ghost" href="#economics">Unit economics</a>
+      </div>
+    </div>
+
+    <div class="statstrip reveal" role="list">
+      <div class="statchip" role="listitem">
+        <span class="v"><i>&gt;</i><span data-count="80">0</span>%</span>
+        <span class="k">of India's available water resources go to agricultural irrigation</span>
+      </div>
+      <div class="statchip" role="listitem">
+        <span class="v"><span data-count="59.8" data-decimals="1">0</span>%</span>
+        <span class="k">of net sown area is irrigated (2024–25, provisional)</span>
+      </div>
+      <div class="statchip" role="listitem">
+        <span class="v">3<span style="color:var(--warm)">-step</span></span>
+        <span class="k">harvest loop: capture humidity, recover water, supplement seedlings</span>
+      </div>
+    </div>
+    <p class="hero-deco-note mono">Concept Illustration ·<br>No prototype or measured<br>results yet — see How it works</p>
+  </section>
+
+  <!-- ================= PROBLEM ================= -->
+  <section class="wrap" id="problem">
+    <div class="prob-grid">
+      <div class="prob-copy">
+        <div class="sec-head" style="margin-bottom:1.4rem">
+          <span class="eyebrow mono">The challenge</span>
+          <h2>Water that India can't spare</h2>
+          <p>Almost every available litre of water already flows to agriculture — leaving the margin between a seedling and its first season thinner than ever.</p>
+        </div>
+        <div class="bignum reveal">
+          <span class="n"><span data-count="80">0</span><i>+%</i></span>
+          <span class="l">of India's available water resources are consumed by agricultural irrigation — inputs squeeze against a fixed, stressed supply.</span>
+          <span class="s mono">SOURCE · PIB, Per Drop More Crop (29 Aug 2026)</span>
+        </div>
+        <div class="bignum reveal">
+          <span class="n"><span data-count="59.8" data-decimals="1">0</span><i>%</i></span>
+          <span class="l">of net sown area is irrigated (2024–25, provisional) — the rest depends on rain, and rains don't always arrive when seedlings do.</span>
+          <span class="s mono">SOURCE · DES, Land Use Statistics 2024–25 (P)</span>
+        </div>
+      </div>
+      <div class="prob-side reveal">
+        <div class="valve">
+          <h3>Why dry spells hit hardest</h3>
+          <dl>
+            <div class="valve-row"><dt>Irrigated share</dt><dd>59.8% <small>of net sown area</small></dd></div>
+            <div class="valve-row"><dt>Rain-fed share</dt><dd>≈ 40% <small>sown area on rainfall alone</small></dd></div>
+            <div class="valve-row"><dt>Agriculture's draw</dt><dd>&gt; 80% <small>of available water</small></dd></div>
+            <div class="valve-row"><dt>Most fragile stage</dt><dd>Seedling <small>germination to establishment</small></dd></div>
+          </dl>
+          <p class="note" style="margin-top:1rem"><b>Insight</b> Seedlings on rain-fed land are the first to suffer in a dry week. DewPak targets that window — a few hundred millilitres, delivered at the root, when the soil is dry.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= HOW IT WORKS ================= -->
+  <section class="wrap" id="how">
+    <div class="sec-head">
+      <span class="eyebrow mono">The concept</span>
+      <h2>How DewPak works</h2>
+      <p>Three steps turn humid air into a seedling's insurance. Pick a step to see what the team actually has to prove.</p>
+    </div>
+
+    <div class="steps" role="tablist" aria-label="How DewPak works">
+      <button class="step reveal" role="tab" aria-selected="true" aria-controls="d1" id="t1" data-step="1">
+        <span class="idx">01</span>
+        <svg class="ic" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="6" y="6" width="36" height="36" rx="9"/>
+          <circle cx="17" cy="17" r="1.6" fill="currentColor" stroke="none"/>
+          <circle cx="24" cy="17" r="1.6" fill="currentColor" stroke="none"/>
+          <circle cx="31" cy="17" r="1.6" fill="currentColor" stroke="none"/>
+          <circle cx="17" cy="24" r="1.6" fill="currentColor" stroke="none"/>
+          <circle cx="24" cy="24" r="1.6" fill="currentColor" stroke="none"/>
+          <circle cx="31" cy="24" r="1.6" fill="currentColor" stroke="none"/>
+          <circle cx="17" cy="31" r="1.6" fill="currentColor" stroke="none"/>
+          <circle cx="24" cy="31" r="1.6" fill="currentColor" stroke="none"/>
+          <circle cx="31" cy="31" r="1.6" fill="currentColor" stroke="none"/>
+        </svg>
+        <h3>Capture</h3>
+        <p>Calcium chloride soaks up humidity. Food-waste pectin forms the proposed matrix that carries and exposes the salt to air.</p>
+        <span class="shy">See the detail →</span>
+      </button>
+      <button class="step reveal" role="tab" aria-selected="false" aria-controls="d2" id="t2" data-step="2">
+        <span class="idx">02</span>
+        <svg class="ic" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="24" cy="17" r="6"/>
+          <path d="M24 5v-3M24 32v-3M5 17h3M40 17h-3M10 3l2 2M38 29l-2 2M38 5l-2 2M10 31l2-2"/>
+          <path d="M24 36v8M20 40h8" stroke-width="2.4"/>
+        </svg>
+        <h3>Recover</h3>
+        <p>Tested passive or solar-assisted recovery pulls the captured moisture out of the salt, leaving salt behind and water ready.</p>
+        <span class="shy">See the detail →</span>
+      </button>
+      <button class="step reveal" role="tab" aria-selected="false" aria-controls="d3" id="t3" data-step="3">
+        <span class="idx">03</span>
+        <svg class="ic" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M24 44 V 24"/>
+          <path d="M24 26 C 24 18, 14 18, 13 24"/>
+          <path d="M24 26 C 24 18, 34 18, 35 24"/>
+          <path d="M24 30 C 24 24, 16 24, 15 29"/>
+          <path d="M24 30 C 24 24, 32 24, 33 29"/>
+          <path d="M12 44h24"/>
+        </svg>
+        <h3>Supplement</h3>
+        <p>Tested moisture is released near the roots — then seedling survival and plant safety are measured against controls.</p>
+        <span class="shy">See the detail →</span>
+      </button>
+    </div>
+
+    <div class="step-detail reveal" id="d1" data-detail="1">
+      <svg class="d-ic" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 40h24"/>
+        <path d="M24 42V14"/>
+        <path d="M24 20 C 20 12, 12 13, 11 19 C 10.2 22.5, 13 24, 16 23 C 17.4 22.2, 18 21, 24 20"/>
+        <path d="M24 20 C 28 12, 36 13, 37 19 C 37.8 22.5, 35 24, 32 23 C 30.6 22.2, 30 21, 24 20"/>
+        <path d="M40 12c1.5-2 .5-4.5-1.5-4C38 10 37.5 11.5 40 12Z" fill="currentColor" stroke="none"/>
+      </svg>
+      <div>
+        <h4>Capture — humidity into the matrix</h4>
+        <p>Calcium chloride is a proven desiccant: even humid night air deposits water on its surface. DewPak's proposed edge is the matrix — pectin recovered from food waste binds the salt into a sachet that is cheap to make and compostable at end of life. The capture step is a materials question, and it is unproven at this stage.</p>
+        <span class="d-arrow mono">Then on to</span>
+        <p style="margin-top:.6rem"><strong style="color:var(--ink)">To validate:</strong> water yield per sachet, salt leakage, repeatability across humidity cycles.</p>
+      </div>
+    </div>
+    <div class="step-detail reveal" id="d2" data-detail="2" hidden>
+      <svg class="d-ic" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="33" cy="12" r="4.5"/>
+        <path d="M33 12L8 33" stroke-dasharray="3 3"/>
+        <path d="M8 33l3.2-2.6M8 33h-.01"/>
+        <path d="M4 38h8l-1.2 4h-6z" fill="currentColor" stroke="none"/>
+      </svg>
+      <div>
+        <h4>Recover — moisture, separated from salt</h4>
+        <p>Captured water has to come back out clean. The team will test passive and solar-assisted recovery — letting warmth drive the moisture off the salt and condensing it separately — so what reaches the seedling is water, not brine. Recovery efficiency and salt carry-over are the open questions.</p>
+        <span class="d-arrow mono">Then on to</span>
+        <p style="margin-top:.6rem"><strong style="color:var(--ink)">To validate:</strong> recovery rate under Indian sunshine/ambient heat; salt stays locked in the matrix.</p>
+      </div>
+    </div>
+    <div class="step-detail reveal" id="d3" data-detail="3" hidden>
+      <svg class="d-ic" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M24 10c0-6-8-6-8 0s8 5 8 8c0-3 8-2 8-8s-8-6-8 0Z" fill="none"/>
+        <path d="M10 38c6 4 22 4 28 0M6 44h36" opacity=".55"/>
+        <path d="M24 18v16" stroke-dasharray="2.5 3.5"/>
+      </svg>
+      <div>
+        <h4>Supplement — water where the root can reach it</h4>
+        <p>Used sachets are buried near the seedling — or their recovered water is applied at the root zone — during the vulnerable window from germination to establishment. Success is measured the only way that matters: seedling survival and plant health vs. untreated controls in the same field.</p>
+        <span class="d-arrow mono">Then on to</span>
+        <p style="margin-top:.6rem"><strong style="color:var(--ink)">To validate:</strong> plant benefit, soil safety, cost per litre delivered to the root.</p>
+      </div>
+    </div>
+
+    <p class="note"><b>Research stage</b> DewPak is a concept, not a claim. No prototype exists and no moisture has been measured yet. Every step above is phrased as what must be tested — nothing here is a verified result.</p>
+  </section>
+
+  <!-- ================= ROADMAP ================= -->
+  <section class="wrap" id="roadmap">
+    <div class="sec-head">
+      <span class="eyebrow mono">Validate in India, then scale</span>
+      <h2>The road from lab bench to field</h2>
+      <p>Evidence before expansion. Each phase has a go/no-go gate, so money and trust are only spent where results already hold up.</p>
+    </div>
+
+    <div class="road">
+      <div class="phase reveal">
+        <span class="tag mono">Phase 01</span>
+        <h3>Lab validation</h3>
+        <p>Prove usable water recovery with controlled tests and humidity sensors — establishing yield, salt separation and repeatability on the bench before anything touches soil.</p>
+      </div>
+      <div class="phase reveal">
+        <span class="tag mono">Phase 02</span>
+        <h3>Field trials</h3>
+        <p>Compare plant benefit and cost against rain-fed controls — working with nurseries, educators and KVKs to test the sachet where the growing actually happens.</p>
+      </div>
+      <div class="phase reveal">
+        <span class="tag mono">Phase 03</span>
+        <h3>Commercial pilots</h3>
+        <p>Seek paid pilots through FPOs and co-operatives, and approach NGOs only after verification — the farmer's own money becomes the strongest vote of confidence.</p>
+      </div>
+    </div>
+
+    <div class="road-foot reveal">
+      <span class="lbl mono">Candidate pilot sites · Maharashtra &amp; Rajasthan</span>
+      <div class="places">
+        <span class="chip">Maharashtra</span>
+        <span class="chip">Rajasthan</span>
+      </div>
+      <span class="lbl mono" style="flex-basis:100%;margin-top:.8rem">Go / no-go before every expansion — verified, not assumed</span>
+      <div class="gates">
+        <span class="chip warm">Water delivered</span>
+        <span class="chip warm">Soil safety</span>
+        <span class="chip warm">Cost per litre</span>
+        <span class="chip warm">Willingness to pay</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TEAM ================= -->
+  <section class="wrap" id="team">
+    <div class="sec-head">
+      <span class="eyebrow mono">Team CatalyX</span>
+      <h2>Four roles, one seedling</h2>
+      <p>Student founders from JSS Private School — each running the function they'll keep doing if DewPak ever gets a lab of its own.</p>
+    </div>
+
+    <div class="team-grid">
+      <div class="member reveal">
+        <div class="avatar a1">R</div>
+        <span class="role mono">CEO</span>
+        <h3>Rishith</h3>
+        <p class="focus"><b>Leads</b>Business strategy, finance &amp; leadership — owns the numbers and the narrative the venture builds on.</p>
+      </div>
+      <div class="member reveal">
+        <div class="avatar a2">T</div>
+        <span class="role mono">COO</span>
+        <h3>Thirusha</h3>
+        <p class="focus"><b>Leads</b>Operations, sustainability &amp; implementation — makes sure the idea can actually be run, and run cleanly.</p>
+      </div>
+      <div class="member reveal">
+        <div class="avatar a3">A</div>
+        <span class="role mono">CMO</span>
+        <h3>Avaneesh</h3>
+        <p class="focus"><b>Leads</b>Brand &amp; market strategy — and is the lead presenter carrying the pitch to judges and partners.</p>
+      </div>
+      <div class="member reveal">
+        <div class="avatar a4">S</div>
+        <span class="role mono">CTO</span>
+        <h3>Sai Srijan</h3>
+        <p class="focus"><b>Leads</b>Product R&amp;D, prototyping &amp; technical validation — the pectin matrix and every measurement on it.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ECONOMICS ================= -->
+  <section class="wrap" id="economics">
+    <div class="sec-head">
+      <span class="eyebrow mono">Unit economics</span>
+      <h2>A sachet that has to earn its place</h2>
+      <p>Every figure below is a team assumption — illustrative, rounded, and unproven. The model is here so you can stress it yourself.</p>
+    </div>
+
+    <div class="econ-grid">
+      <div class="panel reveal">
+        <h3>Illustrative model, per sachet</h3>
+        <div class="calcrows">
+          <div class="calcrow">
+            <div class="top"><label for="price">Proposed price</label><output id="priceOut">₹50.00</output></div>
+            <input type="range" id="price" min="30" max="90" step="1" value="50" aria-valuetext="INR fifty">
+          </div>
+          <div class="calcrow">
+            <div class="top"><label for="cost">Target direct cost</label><output id="costOut">₹27.50</output></div>
+            <input type="range" id="cost" min="10" max="60" step="0.5" value="27.5" aria-valuetext="INR twenty seven point five">
+          </div>
+        </div>
+        <div class="result-nums">
+          <div class="rnum"><span class="v" id="gp">₹22.50</span><span class="l">Gross profit</span></div>
+          <div class="rnum"><span class="v water" id="gm">45%</span><span class="l">Gross margin</span></div>
+          <div class="rnum"><span class="v warm" id="marginINR">₹0.00</span><span class="l">Margin per sachet</span></div>
+        </div>
+        <div class="econ-bar">
+          <div class="bar" aria-hidden="true">
+            <div class="seg cost" id="segCost" style="width:52.4%">₹27.50</div>
+            <div class="seg profit" id="segProfit" style="width:47.6%">₹22.50</div>
+          </div>
+          <div class="keys"><span>Direct cost</span><span>Gross profit</span></div>
+        </div>
+        <p class="note"><b>Assumptions only</b> Rounded ₹25. No sales, no verified margins, no validated production cost — treat this as the business's target, not its record.</p>
+      </div>
+
+      <div class="panel reveal">
+        <h3>Why this fits the moment</h3>
+        <p style="color:var(--muted);margin:.6rem 0 1rem;font-size:.95rem;max-width:56ch">DewPak doesn't compete for irrigation water — it competes for humid air. That positions it with existing policy and development goals rather than against them.</p>
+        <div class="align-head"><span class="lbl mono">Policy alignment</span></div>
+        <div class="align-chips">
+          <span class="chip">Per Drop More Crop</span>
+          <span class="chip">Make in India</span>
+        </div>
+        <div class="align-head" style="margin-top:1.4rem"><span class="lbl mono">Sustainable Development Goals</span></div>
+        <div class="align-chips">
+          <span class="chip">SDG 2 · Zero Hunger</span>
+          <span class="chip">SDG 6 · Clean Water</span>
+          <span class="chip">SDG 12 · Responsible Consumption</span>
+          <span class="chip">SDG 13 · Climate Action</span>
+        </div>
+        <p style="color:var(--faint);font-size:.8rem;margin-top:1.4rem;font-family:'IBM Plex Mono',monospace;letter-spacing:.05em">Basis: DewPak CatalyX Business Cup Challenge Canvas · 13 Oct 2026</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="wrap">
+    <p class="foot-tagline">Make every available drop count.</p>
+    <div class="foot-grid">
+      <div class="foot-col">
+        <span class="mono">DewPak — Team CatalyX</span>
+        <p>JSS Private School · BCC 2026</p>
+        <p>Supporting India's seedlings with moisture from the air.</p>
+      </div>
+      <div class="foot-col" style="text-align:right">
+        <span class="mono">Skip straight to</span>
+        <p><a href="#how">How it works</a> &nbsp;·&nbsp; <a href="#economics">Economics</a></p>
+      </div>
+    </div>
+    <p class="disclaimer">Research-stage student concept. No prototype, measured yield or verified margin exists; unit-economics figures are team assumptions (rounded ₹25; no sales). Pilot claims are targets conditioned on the go/no-go gates shown above. Sources: PIB — Per Drop More Crop (29 Aug 2026); DES — Land Use Statistics 2024–25 (P).</p>
+  </footer>
+
+</main>
+
+<script>
+(function(){
+  "use strict";
+  var doc = document;
+
+  /* ---------- theme toggle (safe without localStorage) ---------- */
+  function stored(key){ try { return window.localStorage.getItem(key); } catch(e){ return null; } }
+  function save(key, val){ try { window.localStorage.setItem(key, val); } catch(e){} }
+  var btn = doc.getElementById("themeBtn");
+  var saved = stored("dewpak-theme");
+  if (saved === "dark" || saved === "light") doc.documentElement.setAttribute("data-theme", saved);
+  if (btn) btn.addEventListener("click", function(){
+    var cur = doc.documentElement.getAttribute("data-theme");
+    var next = (cur === "dark") ? "light" : "dark";
+    doc.documentElement.setAttribute("data-theme", next);
+    save("dewpak-theme", next);
+  });
+
+  /* ---------- scrollspy ---------- */
+  var spy = doc.querySelectorAll("[data-spy]");
+  var sections = [];
+  spy.forEach(function(a){
+    var t = doc.getElementById(a.getAttribute("href").slice(1));
+    if (t) sections.push({a: a, el: t});
+  });
+  function onScroll(){
+    var y = (window.scrollY || doc.documentElement.scrollTop) + 130;
+    var current = sections[0] ? sections[0].a : null;
+    sections.forEach(function(s){ if (s.el.offsetTop <= y) current = s.a; });
+    spy.forEach(function(a){ a.classList.toggle("active", a === current); });
+  }
+  var ticking = false;
+  window.addEventListener("scroll", function(){
+    if (!ticking){ ticking = true; requestAnimationFrame(function(){ onScroll(); ticking = false; }); }
+  }, {passive:true});
+  onScroll();
+
+  /* ---------- reveal on scroll (visible by default without JS-capable observer) ---------- */
+  var revealEls = doc.querySelectorAll(".reveal");
+  if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+    var below = false;
+    revealEls.forEach(function(el){
+      var r = el.getBoundingClientRect();
+      if (r.top > window.innerHeight * .95){ el.classList.add("pre"); below = true; }
+    });
+    if (below){
+      var ro = new IntersectionObserver(function(entries){
+        entries.forEach(function(en){
+          if (en.isIntersecting){ en.target.classList.add("in"); en.target.classList.remove("pre"); ro.unobserve(en.target); }
+        });
+      }, {rootMargin:"0px 0px -8% 0px", threshold:.12});
+      revealEls.forEach(function(el){ if (el.classList.contains("pre")) ro.observe(el); });
+    } else {
+      revealEls.forEach(function(el){ el.classList.add("in"); });
+    }
+  } else {
+    revealEls.forEach(function(el){ el.classList.add("in"); });
+  }
+
+  /* ---------- animated counters ---------- */
+  var counters = doc.querySelectorAll("[data-count]");
+  function fmt(v, dec){ return dec > 0 ? v.toFixed(dec) : Math.round(v).toString(); }
+  if ("IntersectionObserver" in window){
+    var co = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if (!en.isIntersecting) return;
+        var el = en.target, target = parseFloat(el.getAttribute("data-count"));
+        var dec = parseInt(el.getAttribute("data-decimals") || "0", 10);
+        var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (reduced){ el.textContent = fmt(target, dec); co.unobserve(el); return; }
+        var t0 = null, dur = 1300;
+        function step(ts){
+          if (!t0) t0 = ts;
+          var p = Math.min((ts - t0) / dur, 1);
+          var eased = 1 - Math.pow(1 - p, 3);
+          el.textContent = fmt(target * eased, dec);
+          if (p < 1) requestAnimationFrame(step); else el.textContent = fmt(target, dec);
+        }
+        requestAnimationFrame(step);
+        co.unobserve(el);
+      });
+    }, {threshold:.5});
+    counters.forEach(function(el){ co.observe(el); });
+  } else {
+    counters.forEach(function(el){ el.textContent = fmt(parseFloat(el.getAttribute("data-count")), parseInt(el.getAttribute("data-decimals") || "0", 10)); });
+  }
+
+  /* ---------- how-it-works tabs ---------- */
+  var steps = doc.querySelectorAll(".step");
+  var details = doc.querySelectorAll(".step-detail");
+  var INR = function(v){ return "₹" + v.toFixed(2); };
+  steps.forEach(function(btnS){
+    btnS.addEventListener("click", function(){
+      steps.forEach(function(b){ b.setAttribute("aria-pressed", b === btnS ? "true" : "false"); b.setAttribute("aria-selected", b === btnS ? "true" : "false"); });
+      details.forEach(function(d){
+        d.hidden = d.getAttribute("data-detail") !== btnS.getAttribute("data-step");
+        d.classList.toggle("open", d.getAttribute("data-detail") === btnS.getAttribute("data-step"));
+      });
+    });
+  });
+
+  /* ---------- economics calculator ---------- */
+  var priceEl = doc.getElementById("price"), costEl = doc.getElementById("cost");
+  function paint(range){ var min = +range.min, max = +range.max, v = (+range.value - min) / (max - min) * 100; range.style.setProperty("--fill", v + "%"); }
+  function calc(){
+    var price = +priceEl.value, cost = Math.min(+costEl.value, price);
+    var gp = price - cost, gm = price > 0 ? (gp / price) * 100 : 0;
+    doc.getElementById("priceOut").textContent = INR(price);
+    doc.getElementById("costOut").textContent = INR(cost);
+    doc.getElementById("gp").textContent = INR(gp);
+    doc.getElementById("gm").textContent = gm.toFixed(0) + "%";
+    doc.getElementById("marginINR").textContent = INR(gp);
+    var segC = doc.getElementById("segCost"), segP = doc.getElementById("segProfit");
+    var costShare = price > 0 ? (cost / price) * 100 : 50;
+    segC.style.width = costShare.toFixed(1) + "%";
+    segP.style.width = (100 - costShare).toFixed(1) + "%";
+    if (gp <= 0.001){ segP.textContent = "—"; } else { segP.textContent = INR(gp); }
+    segC.textContent = INR(cost);
+    paint(priceEl); paint(costEl);
+    priceEl.setAttribute("aria-valuetext", "INR " + price.toFixed(2));
+    costEl.setAttribute("aria-valuetext", "INR " + cost.toFixed(2));
+  }
+  if (priceEl && costEl){
+    priceEl.addEventListener("input", calc);
+    costEl.addEventListener("input", calc);
+    calc();
+  }
+})();
+</script>
+</body>
+</html>
